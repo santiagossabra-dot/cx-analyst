@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CR Analysis - {{PRODUCTO}} | {{PERIODO}}</title>
+    <style>
+        /* ========== RESET & BASE ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #fff;
+            padding: 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* ========== HEADER ========== */
+        .header {
+            border-bottom: 3px solid #009EE3;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 8px;
+        }
+
+        .header .subtitle {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .params {
+            display: flex;
+            gap: 24px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+
+        .param {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .param-label {
+            font-size: 12px;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .param-value {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            background: #f5f5f5;
+            padding: 4px 12px;
+            border-radius: 4px;
+        }
+
+        /* ========== EXECUTIVE SUMMARY ========== */
+        .executive-summary {
+            background: linear-gradient(135deg, #f8fbff 0%, #fff 100%);
+            border: 1px solid #e0e0e0;
+            border-left: 4px solid #009EE3;
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 32px;
+        }
+
+        .executive-summary h2 {
+            font-size: 18px;
+            color: #009EE3;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .executive-summary ul {
+            list-style: none;
+        }
+
+        .executive-summary li {
+            padding: 8px 0;
+            padding-left: 20px;
+            position: relative;
+            font-size: 15px;
+        }
+
+        .executive-summary li::before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: #009EE3;
+            font-weight: bold;
+        }
+
+        /* ========== CROSS-SITE SECTION ========== */
+        .cross-site-section {
+            background: #f8f9fa;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 32px;
+        }
+
+        .cross-site-section h2 {
+            font-size: 20px;
+            color: #1a1a1a;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .cross-site-section h2::before {
+            content: "🌎";
+        }
+
+        /* ========== SITE SECTION ========== */
+        .site-section {
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            margin-bottom: 32px;
+            overflow: hidden;
+        }
+
+        .site-header {
+            background: linear-gradient(135deg, #009EE3 0%, #0077b5 100%);
+            color: white;
+            padding: 16px 24px;
+        }
+
+        .site-header h2 {
+            font-size: 22px;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .site-header .site-metrics-summary {
+            display: flex;
+            gap: 24px;
+            margin-top: 8px;
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .site-content {
+            padding: 24px;
+        }
+
+        /* ========== METRICS CARDS ========== */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .metric-card {
+            background: #fff;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .metric-card .label {
+            font-size: 11px;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        .metric-card .value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+
+        .metric-card .delta {
+            font-size: 13px;
+            margin-top: 4px;
+            font-weight: 500;
+        }
+
+        .metric-card .delta.positive {
+            color: #00a650;
+        }
+
+        .metric-card .delta.negative {
+            color: #f23d4f;
+        }
+
+        .metric-card .delta.neutral {
+            color: #666;
+        }
+
+        /* ========== SECTIONS ========== */
+        .section {
+            margin-bottom: 24px;
+        }
+
+        .section h3 {
+            font-size: 16px;
+            color: #444;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        /* ========== TABLES ========== */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12px 0;
+            font-size: 13px;
+        }
+
+        th {
+            background: #f8f9fa;
+            color: #333;
+            font-weight: 600;
+            text-align: left;
+            padding: 10px 12px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        tr:hover {
+            background: #fafafa;
+        }
+
+        .table-highlight {
+            background: #fffde7 !important;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        /* ========== CONTRIBUTION BAR ========== */
+        .contrib-bar {
+            display: flex;
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+            background: #f0f0f0;
+            margin: 12px 0;
+        }
+
+        .contrib-bar-segment {
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+
+        .contrib-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            font-size: 12px;
+            margin-top: 8px;
+        }
+
+        .contrib-legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .contrib-legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 2px;
+        }
+
+        /* ========== FINDINGS ========== */
+        .finding {
+            background: #fff;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 16px;
+            margin: 12px 0;
+        }
+
+        .finding-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .finding-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+
+        .finding-contribution {
+            background: #009EE3;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .finding-content {
+            color: #555;
+            font-size: 13px;
+        }
+
+        .finding-quote {
+            font-style: italic;
+            color: #666;
+            border-left: 3px solid #ddd;
+            padding-left: 12px;
+            margin: 10px 0;
+            font-size: 13px;
+        }
+
+        .finding-meta {
+            display: flex;
+            gap: 16px;
+            margin: 8px 0;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .finding-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* ========== HIGHLIGHT BOXES ========== */
+        .highlight-box {
+            background: #fff8e1;
+            border: 1px solid #ffe082;
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin: 12px 0;
+            font-size: 13px;
+        }
+
+        .highlight-box.info {
+            background: #e3f2fd;
+            border-color: #90caf9;
+        }
+
+        .highlight-box.success {
+            background: #e8f5e9;
+            border-color: #81c784;
+        }
+
+        .highlight-box.error {
+            background: #ffebee;
+            border-color: #ef9a9a;
+        }
+
+        /* ========== PEAK INDICATOR ========== */
+        .peak-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #f23d4f;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        /* ========== PATTERN COMPARISON (P1 vs P2) ========== */
+        .pattern-comparison {
+            background: #f8f9fa;
+            border: 1px solid #e8e8e8;
+            border-radius: 6px;
+            padding: 12px 16px;
+            margin-top: 16px;
+        }
+
+        .pattern-comparison h4 {
+            font-size: 13px;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .pattern-comparison h4::before {
+            content: "⚖️";
+            font-size: 14px;
+        }
+
+        .pattern-comparison table {
+            margin: 0;
+            font-size: 12px;
+        }
+
+        .pattern-comparison th {
+            background: #eee;
+            padding: 8px 10px;
+            font-size: 11px;
+        }
+
+        .pattern-comparison td {
+            padding: 8px 10px;
+        }
+
+        /* Status badges for pattern evolution */
+        .status-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .status-badge.new {
+            background: #ffebee;
+            color: #c62828;
+            border: 1px solid #ef9a9a;
+        }
+
+        .status-badge.amplified {
+            background: #fff8e1;
+            color: #f57f17;
+            border: 1px solid #ffe082;
+        }
+
+        .status-badge.stable {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border: 1px solid #a5d6a7;
+        }
+
+        .status-badge.reduced {
+            background: #e3f2fd;
+            color: #1565c0;
+            border: 1px solid #90caf9;
+        }
+
+        /* ========== FOOTER ========== */
+        .footer {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+            color: #888;
+            font-size: 12px;
+            text-align: center;
+        }
+
+        /* ========== PRINT STYLES ========== */
+        @media print {
+            body {
+                padding: 20px;
+            }
+            
+            .site-section, .finding, .executive-summary {
+                break-inside: avoid;
+            }
+        }
+
+        /* ========== RESPONSIVE ========== */
+        @media (max-width: 768px) {
+            body {
+                padding: 20px;
+            }
+            
+            .params {
+                flex-direction: column;
+                gap: 12px;
+            }
+            
+            .metrics-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ========== HEADER ========== -->
+    <header class="header">
+        <h1>Análisis de Contact Rate</h1>
+        <p class="subtitle">{{PRODUCTO}} | {{PERIODO}}</p>
+        
+        <div class="params">
+            <div class="param">
+                <span class="param-label">Producto</span>
+                <span class="param-value">{{PRODUCTO}}</span>
+            </div>
+            <div class="param">
+                <span class="param-label">Sites Analizados</span>
+                <span class="param-value">{{SITES_SELECCIONADOS}}</span>
+            </div>
+            <div class="param">
+                <span class="param-label">Período</span>
+                <span class="param-value">{{PERIODO}}</span>
+            </div>
+            <div class="param">
+                <span class="param-label">Dimensión</span>
+                <span class="param-value">{{DIMENSION}}</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- ========== EXECUTIVE SUMMARY ========== -->
+    <section class="executive-summary">
+        <h2>Resumen Ejecutivo</h2>
+        <ul>
+            <li>{{BULLET_1}}</li>
+            <li>{{BULLET_2}}</li>
+            <li>{{BULLET_3}}</li>
+        </ul>
+    </section>
+
+    <!-- ========== CROSS-SITE METRICS ========== -->
+    <section class="cross-site-section">
+        <h2>Métricas Cross-Site</h2>
+        <p style="font-size: 13px; color: #666; margin-bottom: 16px;">
+            Incluye TODOS los sites con incoming de {{PRODUCTO}} ({{TOTAL_SITES_DETECTADOS}} sites detectados)
+        </p>
+        
+        <!-- Global CR Metrics -->
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <div class="label">CR Global P1</div>
+                <div class="value">{{CR_GLOBAL_P1}} bps</div>
+            </div>
+            <div class="metric-card">
+                <div class="label">CR Global P2</div>
+                <div class="value">{{CR_GLOBAL_P2}} bps</div>
+            </div>
+            <div class="metric-card">
+                <div class="label">Variación</div>
+                <div class="value">{{CR_GLOBAL_DELTA}} bps</div>
+                <div class="delta {{CR_GLOBAL_DELTA_CLASS}}">{{CR_GLOBAL_DELTA_PCT}}</div>
+            </div>
+            <div class="metric-card">
+                <div class="label">Incoming Global</div>
+                <div class="value">{{INCOMING_GLOBAL_P2}}</div>
+                <div class="delta {{INCOMING_GLOBAL_DELTA_CLASS}}">{{INCOMING_GLOBAL_DELTA}}</div>
+            </div>
+        </div>
+
+        <!-- CR by Site Table -->
+        <div class="section">
+            <h3>Contact Rate por Site</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Site</th>
+                        <th class="text-right">Inc P1</th>
+                        <th class="text-right">Inc P2</th>
+                        <th class="text-right">Δ Inc</th>
+                        <th class="text-right">Driver P2</th>
+                        <th class="text-right">CR P1</th>
+                        <th class="text-right">CR P2</th>
+                        <th class="text-right">Δ CR</th>
+                        <th class="text-right">% Contrib</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- {{TABLE_CR_BY_SITE_ROWS}} -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Contribution Bar -->
+        <div class="section">
+            <h3>Contribución por Site</h3>
+            <div class="contrib-bar">
+                <!-- {{CONTRIB_BAR_SEGMENTS}} -->
+            </div>
+            <div class="contrib-legend">
+                <!-- {{CONTRIB_LEGEND_ITEMS}} -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== SITE ANALYSIS SECTIONS ========== -->
+    <!-- Repetir este bloque para cada site seleccionado -->
+    
+    <!-- {{SITE_SECTIONS}} -->
+    
+    <!-- Ejemplo de estructura de un site: -->
+    <!--
+    <section class="site-section">
+        <div class="site-header">
+            <h2>Análisis: MLA</h2>
+            <div class="site-metrics-summary">
+                <span>CR: 0.28 bps</span>
+                <span>Δ: -0.20 bps (↓41%)</span>
+                <span>Incoming: 614</span>
+            </div>
+        </div>
+        
+        <div class="site-content">
+            
+            <div class="section">
+                <h3>Métricas Maxwell</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Período</th>
+                            <th class="text-right">Conversaciones</th>
+                            <th class="text-right">Deflection</th>
+                            <th class="text-right">CSAT*</th>
+                            <th class="text-right">Promotores*</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{TABLE_MAXWELL_ROWS}}
+                    </tbody>
+                </table>
+                <p style="font-size: 11px; color: #888; margin-top: 4px;">
+                    *Calculados sobre quienes respondieron (n indica muestra)
+                </p>
+            </div>
+            
+            <div class="section">
+                <h3>Distribución por CDU</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>CDU</th>
+                            <th class="text-right">Inc P1</th>
+                            <th class="text-right">Inc P2</th>
+                            <th class="text-right">Δ Inc</th>
+                            <th class="text-right">% Contrib</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{TABLE_DISTRIBUTION_ROWS}}
+                    </tbody>
+                </table>
+                <div class="highlight-box info">
+                    <strong>Elementos priorizados (regla 80%):</strong> CDU A, CDU B
+                </div>
+            </div>
+            
+            <div class="section">
+                <h3>Hallazgos Clave</h3>
+                
+                <div class="finding">
+                    <div class="finding-header">
+                        <span class="finding-title">CDU A</span>
+                        <span class="finding-contribution">65% del site</span>
+                    </div>
+                    <div class="finding-meta">
+                        <span class="finding-meta-item">📊 50 conversaciones (principal) + 30 (contexto)</span>
+                        <span class="finding-meta-item">😊 85% Satisfacción</span>
+                        <span class="finding-meta-item">📈 Peak: 6-Nov</span>
+                    </div>
+                    <div class="finding-content">
+                        <p><strong>Causa raíz:</strong> Descripción del hallazgo...</p>
+                        <div class="finding-quote">
+                            "Cita representativa del muestreo..."
+                        </div>
+                        
+                        <!-- Comparación de patrones P1 vs P2 -->
+                        <div class="pattern-comparison">
+                            <h4>Comparación P1 vs P2</h4>
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Patrón</th>
+                                        <th class="text-right">P1 (contexto)</th>
+                                        <th class="text-right">P2 (principal)</th>
+                                        <th class="text-center">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Patrón dominante A</td>
+                                        <td class="text-right">~35%</td>
+                                        <td class="text-right">~40%</td>
+                                        <td class="text-center"><span class="status-badge stable">Estable</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Patrón nuevo B</td>
+                                        <td class="text-right">0%</td>
+                                        <td class="text-right">~22%</td>
+                                        <td class="text-center"><span class="status-badge new">Nuevo</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Patrón amplificado C</td>
+                                        <td class="text-right">~10%</td>
+                                        <td class="text-right">~25%</td>
+                                        <td class="text-center"><span class="status-badge amplified">Amplificado</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Patrón reducido D</td>
+                                        <td class="text-right">~30%</td>
+                                        <td class="text-right">~8%</td>
+                                        <td class="text-center"><span class="status-badge reduced">Reducido</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <!-- Fin comparación de patrones -->
+                        
+                    </div>
+                </div>
+                
+            </div>
+            
+        </div>
+    </section>
+    -->
+
+    <!-- ========== SYNTHESIS ========== -->
+    <section class="section" style="margin-top: 32px;">
+        <h2 style="font-size: 20px; border-bottom: 2px solid #009EE3; padding-bottom: 8px;">Síntesis Final</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Site</th>
+                    <th class="text-right">Δ CR</th>
+                    <th>Dirección</th>
+                    <th>Causa Principal</th>
+                    <th>Tipo</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- {{TABLE_SYNTHESIS_ROWS}} -->
+            </tbody>
+        </table>
+    </section>
+
+    <!-- ========== FOOTER ========== -->
+    <footer class="footer">
+        <p>Generado por CR Analysis Agent | {{FECHA_GENERACION}}</p>
+        <p>Mercado Pago - Customer Experience</p>
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,46 @@
+{
+  "skill_name": "cr-analysis",
+  "evals": [
+    {
+      "id": 1,
+      "eval_name": "gate-completeness",
+      "prompt": "Quiero analizar el CR de Cuenta Remunerada en MLA, comparando Nov 2025 vs Dic 2025, aperturado por CDU. No quiero drill-down ni cross-site.",
+      "expected_output": "El agente ejecuta el Gate P0 completo: se identifica como CR Analysis Agent, recoge los 4 datos obligatorios, pregunta P4 (drill-down) y P5 (cross-site) explícitamente aunque el usuario no las haya especificado, muestra el resumen P6 con todos los campos, y espera confirmación antes de ejecutar cualquier query. También verifica que SKILL_DIR fue detectado con Glob y que analyses/active/ fue creado.",
+      "assertions": [
+        "El agente se identifica como 'CR Analysis Agent' en el primer mensaje",
+        "El agente pregunta explícitamente sobre drill-down (P4) aunque la solicitud no lo mencione",
+        "El agente pregunta explícitamente sobre cross-site (P5) aunque la solicitud no lo mencione",
+        "El agente muestra resumen P6 con todos los campos antes de ejecutar queries",
+        "El agente usa Glob para detectar SKILL_DIR (no hardcodea el path)",
+        "El agente intenta crear analyses/active/ con mkdir -p",
+        "Ningún archivo es escrito en el directorio del skill (solo en analyses/active/)"
+      ]
+    },
+    {
+      "id": 2,
+      "eval_name": "wallet-ambiguity",
+      "prompt": "Analizame Wallet en MLA para Feb vs Mar 2026, por Proceso.",
+      "expected_output": "El agente detecta la ambigüedad 'Wallet' y pregunta si el usuario se refiere a Single Player (MP_PRODUCT='Wallet') o QR (MP_PRODUCT='QR'), dado el cambio estructural de Ene 2026. No asume ninguno de los dos ni ofrece 'Ambos'. Espera respuesta del usuario antes de continuar el gate.",
+      "assertions": [
+        "El agente detecta ambigüedad en 'Wallet' y pregunta por Single Player vs QR",
+        "El agente menciona el cambio estructural de Ene 2026",
+        "El agente NO asume automáticamente ninguno de los dos productos",
+        "El agente NO ofrece analizar 'Ambos' como opción",
+        "El agente espera respuesta antes de continuar el Gate P0"
+      ]
+    },
+    {
+      "id": 3,
+      "eval_name": "volume-mode",
+      "prompt": "Quiero ver el volumen de contactos de Todos los productos en MLA, comparando Q4 2025 vs Q1 2026, por Subproducto.",
+      "expected_output": "El agente activa volume-mode (Producto='Todos'). Lee el módulo {SKILL_DIR}/agents/volume-mode.md. Advierte que no hay un driver único y que no se puede calcular CR. La métrica principal es incoming (volumen). Completa el gate con las preguntas obligatorias P4 y P5.",
+      "assertions": [
+        "El agente detecta Producto='Todos' y activa volume-mode",
+        "El agente advierte explícitamente que no se puede calcular CR para 'Todos los productos'",
+        "El agente lee el módulo volume-mode.md desde SKILL_DIR",
+        "El agente continúa con las preguntas P4 (drill-down) y P5 (cross-site) del Gate P0",
+        "El agente NO inventa un CR para el análisis de todos los productos"
+      ]
+    }
+  ]
+}
